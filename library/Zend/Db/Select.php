@@ -2164,10 +2164,57 @@ class Zend_Db_Select
         return (string) $sql;
     }
 
-    public function when($check, $cond, $value = null, $type = null)
+    /**
+     * Apply the callback if the given "value" is (or resolves to) truthy.
+     *
+     * @param  mixed                 $value
+     * @param  callable|string|null  $callback
+     * @param  callable|mixed|null   $default
+     * @param  mixed|null            $type
+     * @return self|mixed
+     */
+    public function when($value = null, $callback = null, $default = null, $type = null)
     {
-        if ($check) {
-            $this->_parts[self::WHERE][] = $this->_where($cond, $value, $type, true);
+        $value = $value instanceof Closure ? $value($this) : $value;
+
+        if ($value) {
+            if ($callback instanceof Closure || is_callable($callback)) {
+                return $callback($this, $value) ?? $this;
+            }
+
+            if (is_string($callback)) {
+                return $this->where($callback, $default, $type);
+            }
+        } elseif ($default instanceof Closure || is_callable($default)) {
+            return $default($this, $value) ?? $this;
+        }
+
+        return $this;
+    }
+
+    /**
+     * Apply the callback if the given "value" is (or resolves to) falsy.
+     *
+     * @param  mixed                 $value
+     * @param  callable|string|null  $callback
+     * @param  callable|mixed|null   $default
+     * @param  mixed|null            $type
+     * @return self|mixed
+     */
+    public function unless($value = null, $callback = null, $default = null, $type = null)
+    {
+        $value = $value instanceof Closure ? $value($this) : $value;
+
+        if (! $value) {
+            if ($callback instanceof Closure || is_callable($callback)) {
+                return $callback($this, $value) ?? $this;
+            }
+
+            if (is_string($callback)) {
+                return $this->where($callback, $default, $type);
+            }
+        } elseif ($default instanceof Closure || is_callable($default)) {
+            return $default($this, $value) ?? $this;
         }
 
         return $this;

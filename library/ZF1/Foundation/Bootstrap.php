@@ -28,6 +28,7 @@ use ZF1\Console\WebConsole;
 use ZF1\Console\WebConsolePlugin;
 use ZF1\Logging\DiscordLogWriter;
 use ZF1\Logging\UnifiedErrorHandler;
+use ZF1\Support\Log;
 
 /**
  * Base Application Bootstrap for Zend Framework 1 projects.
@@ -519,30 +520,7 @@ abstract class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
      */
     public static function log(string|array $message, int $type): void
     {
-        if (is_array($message)) {
-            $message = json_encode($message, JSON_UNESCAPED_SLASHES);
-        }
-
-        if (Zend_Registry::isRegistered('logger')) {
-            $logger = Zend_Registry::get('logger');
-            if ($logger instanceof Zend_Log) {
-                $logger->log($message, $type);
-
-                return;
-            }
-        }
-
-        $logFile = ensure_directory_exists(self::getDefaultLogFile());
-
-        try {
-            $logger = new Zend_Log;
-            $logger->addWriter(new Zend_Log_Writer_Stream($logFile, 'a'));
-            $logger->addWriter(new DiscordLogWriter);
-            $logger->log($message, $type);
-        } catch (Throwable) {
-            $line = sprintf("%s EMERG (%d): %s\n", date('c'), $type, (string) $message);
-            @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
-        }
+        Log::log($type, $message);
     }
 
     /**
@@ -550,20 +528,7 @@ abstract class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
      */
     public static function debug(string|array $message): void
     {
-        try {
-            $logFile = ensure_directory_exists(storage_path('logs/debug.log'));
-
-            $logger = new Zend_Log;
-            $logger->addWriter(new Zend_Log_Writer_Stream($logFile, 'a'));
-
-            if (is_array($message)) {
-                $message = json_encode($message, JSON_UNESCAPED_SLASHES);
-            }
-
-            $logger->log($message, Zend_Log::DEBUG);
-        } catch (Throwable) {
-            // Silently ignore debug file write failure
-        }
+        Log::file(storage_path('logs/debug.log'))->debug($message);
     }
 
     /**
@@ -576,20 +541,7 @@ abstract class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
             return;
         }
 
-        try {
-            $logFile = ensure_directory_exists(storage_path('logs/queue.log'));
-
-            $logger = new Zend_Log;
-            $logger->addWriter(new Zend_Log_Writer_Stream($logFile, 'a'));
-
-            if (is_array($message)) {
-                $message = json_encode($message, JSON_UNESCAPED_SLASHES);
-            }
-
-            $logger->log($message, $type);
-        } catch (Throwable $e) {
-            error_log('[queueLog] Failed to append to queue.log: '.$e->getMessage());
-        }
+        Log::file(storage_path('logs/queue.log'))->log($type, $message);
     }
 
     public static function getSessionName(): string

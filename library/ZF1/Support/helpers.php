@@ -290,6 +290,14 @@ if (! class_exists('Validator', false)) {
     class_alias(ZF1\Validation\Validator::class, 'Validator');
 }
 
+if (! class_exists('Log', false)) {
+    class_alias(ZF1\Support\Log::class, 'Log');
+}
+
+if (! class_exists('Crypt', false)) {
+    class_alias(ZF1\Encryption\Crypt::class, 'Crypt');
+}
+
 if (! function_exists('mailer')) {
     /**
      * Get a new Mailer instance or create and configure with recipient.
@@ -992,7 +1000,7 @@ if (! function_exists('parseCSV')) {
 
 if (! function_exists('arrayToCsv')) {
     /**
-     * Convert an array of associative arrays to CSV format or force file download.
+     * Convert an array of associative/indexed arrays or objects to CSV format or force file download.
      */
     function arrayToCsv(array $array, string $download = ''): ?string
     {
@@ -1005,10 +1013,21 @@ if (! function_exists('arrayToCsv')) {
             return null;
         }
 
-        fputcsv($handle, array_keys(reset($array)));
+        $normalizeRow = static function (mixed $row): array {
+            if (is_object($row) && method_exists($row, 'toArray')) {
+                return $row->toArray();
+            }
+
+            return (array) $row;
+        };
+
+        $firstRow = $normalizeRow(reset($array));
+        if (! array_is_list($firstRow)) {
+            fputcsv($handle, array_keys($firstRow));
+        }
 
         foreach ($array as $row) {
-            fputcsv($handle, (array) $row);
+            fputcsv($handle, $normalizeRow($row));
         }
 
         rewind($handle);
@@ -2365,5 +2384,43 @@ if (! function_exists('dd_sql')) {
     function dd_sql(mixed $query, array $bind = []): never
     {
         ZF1\Support\Dumper::ddSql($query, $bind);
+    }
+}
+
+if (! function_exists('log')) {
+    /**
+     * Log a message to the logs or get a Log instance.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    function log(mixed $message = null, array $context = []): mixed
+    {
+        if ($message === null) {
+            return new ZF1\Support\Log;
+        }
+
+        ZF1\Support\Log::info($message, $context);
+
+        return null;
+    }
+}
+
+if (! function_exists('encrypt')) {
+    /**
+     * Encrypt the given value using the application key.
+     */
+    function encrypt(mixed $value, ?bool $serialize = null): string
+    {
+        return ZF1\Encryption\Crypt::encrypt($value, $serialize);
+    }
+}
+
+if (! function_exists('decrypt')) {
+    /**
+     * Decrypt the given payload using the application key.
+     */
+    function decrypt(string $payload, ?bool $unserialize = null): mixed
+    {
+        return ZF1\Encryption\Crypt::decrypt($payload, $unserialize);
     }
 }

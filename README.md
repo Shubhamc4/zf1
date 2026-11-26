@@ -74,6 +74,7 @@ Built-in commands for queues, scheduling, scaffolding, system maintenance, and l
 - `php zf mail:layout {--publish} {--force}` — Inspect or publish customizable responsive email layout template
 - `php zf console:publish {--force}` — Publish customizable web console HTML/CSS template to application/views/scripts/console/index.phtml
 - `php zf error:publish {--code=} {--path=} {--force}` — Publish customizable error view templates to application/views/error/{code}.phtml
+- `php zf key:generate {--show} {--force}` — Generate and set the AES-256 application encryption key in `.env`
 - `php zf down` / `php zf up` — Maintenance mode management (supports `--publish` to publish editable 503 error view to `application/views/error/503.phtml`, `--template=` for custom views, and secret bypass tokens)
 - `php zf db:backup` — Automated gzip database backup with retention pruning
 - `php zf db:show` — Display an overview of database tables, rows, storage size, and engine
@@ -211,12 +212,24 @@ $monthlyReport = DB::table('sales')->whereDateBetween('created_at', '2026-11-01'
 // Or flexible request filter: automatically handles from-only, to-only, both, or neither:
 $filterReport  = DB::table('sales')->whereDateRange('created_at', $from, $to)->get();
 
+// Conditional query clauses:
+$users = DB::table('users')
+    ->when($role, function ($query, $role) {
+        $query->where('role = ?', $role);
+    }, function ($query) {
+        $query->where('role = ?', 'guest'); // optional fallback
+    })
+    ->unless($showBanned, function ($query) {
+        $query->where('is_banned = ?', 0);
+    })
+    ->get();
+
 // Ordering & pagination helpers:
 $latest     = DB::table('orders')->latest()->first();        // ORDER BY created_at DESC
 $paged      = DB::table('orders')->latest()->skip(10)->take(10)->get();
 $random     = DB::table('quotes')->inRandomOrder()->first();
 
-// Inspect raw runnable SQL with interpolated bindings (Laravel-style):
+// Inspect raw runnable SQL with interpolated bindings:
 $rawSql = DB::table('user')->where('status', 1)->toRawSql();
 
 // Dump the query SQL and terminate execution ("dump and die"):
@@ -886,7 +899,48 @@ A modern error handling system featuring rich diagnostics during development, cl
     \ZF1\Logging\UnifiedErrorHandler::dontReport(CustomBusinessException::class);
     ```
 
-### 15. Modern Debugging Helpers (`dump`, `dd`, `dlog`, `benchmark`)
+### 15. Modern Logging Facade (`ZF1\Support\Log`, `Log`, `log()`)
+
+Laravel-style unified logging interface that writes directly to `storage/logs/zf1.log` (with automatic Discord notifications for error levels):
+
+```php
+use ZF1\Support\Log; // Or use global Log alias or log() helper
+
+// 1. Standard RFC 5424 Log Levels:
+Log::emergency('System is unusable!');
+Log::alert('Action required immediately!');
+Log::critical('Application component crashed!');
+Log::error('Payment gateway connection failed', ['order_id' => 123]);
+Log::warning('Disk storage threshold exceeded', ['free_gb' => 1.5]);
+Log::notice('User changed password', ['user_id' => 42]);
+Log::info('User {name} logged in from {ip}', ['name' => 'Alice', 'ip' => '127.0.0.1']);
+Log::debug('SQL query executed', ['time_ms' => 14.2]);
+
+// 2. Log Exceptions directly (extracts clean message, origin file/line, and clean trace):
+try {
+    // some risky operation...
+} catch (Throwable $e) {
+    Log::error($e);
+    // Or with additional context:
+    Log::error('Checkout failed', ['exception' => $e, 'cart_id' => 99]);
+}
+
+// 3. Channels and Custom Log Files:
+Log::channel('daily')->info('Daily cron started');             // logs to storage/logs/zf1-YYYY-MM-DD.log
+Log::channel('debug')->debug('Detailed debug payload');         // logs to storage/logs/debug.log
+Log::channel('queue')->info('Processed job #54');              // logs to storage/logs/queue.log
+Log::file('/var/log/audit.log')->warning('Root action taken'); // logs to exact path
+
+// 4. Global Context Sharing (attaches context to all subsequent log calls in request):
+Log::shareContext(['request_id' => $reqId, 'user_id' => $userId]);
+
+// 5. Global log() Helper:
+log('Quick informational log');
+log()->error('Something went wrong', ['reason' => 'timeout']);
+log()->channel('daily')->info('Daily task finished');
+```
+
+### 16. Modern Debugging Helpers (`dump`, `dd`, `dlog`, `benchmark`)
 
 Global debugging methods available across CLI scripts, controllers, services, and view scripts:
 
@@ -921,9 +975,7 @@ Global debugging methods available across CLI scripts, controllers, services, an
 - **`dump_sql($query, array $bind = [])` & `dd_sql($query, array $bind = [])`**:
   - Accepts a `Zend_Db_Select` query object or SQL string with bindings, interpolates parameters, and dumps the runnable SQL query.
 
-### 16. Modern Authentication (`ZF1\Auth\Auth`, `auth()`)
-
-Provides a Laravel-style authentication layer completely decoupled from legacy global state:
+### 17. Modern Authentication (`ZF1\Auth\Auth`, `auth()`)
 
 ```php
 use ZF1\Auth\Auth;
@@ -1100,7 +1152,7 @@ Because `auth()` is a global helper, you do **not** need `$this->auth()` (though
 <?php endif; ?>
 ```
 
-### 17. Automatic Action Routing & CamelCase Support
+### 18. Automatic Action Routing & CamelCase Support
 
 You can define controller actions in camelCase without registering custom routes. They automatically match all common URL conventions:
 
@@ -1117,6 +1169,29 @@ class UserController extends Zend_Controller_Action
         // somerandom.phtml, or someRandom.phtml!
     }
 }
+```
+
+### 19. Encryption & Decryption (`ZF1\Encryption\Crypt`, `Crypt`, `encrypt()`, `decrypt()`)
+
+Laravel-compatible OpenSSL encryption using the `APP_KEY` configured via `php zf key:generate`. Uses AES-256-CBC with SHA-256 HMAC authentication to guarantee data confidentiality and integrity:
+
+```php
+use ZF1\Encryption\Crypt; // Or use global Crypt alias or encrypt()/decrypt() helpers
+
+// 1. Encrypt and decrypt any value (strings, arrays, objects, numbers)
+$encrypted = Crypt::encrypt(['user_id' => 42, 'role' => 'admin']);
+$data      = Crypt::decrypt($encrypted); // ['user_id' => 42, 'role' => 'admin']
+
+// 2. Encrypt and decrypt raw strings without serialization overhead:
+$ciphertext = Crypt::encryptString('sensitive-api-secret');
+$secret     = Crypt::decryptString($ciphertext); // 'sensitive-api-secret'
+
+// 3. Global helpers:
+$encrypted = encrypt('my-secret-data');
+$original  = decrypt($encrypted);
+
+// 4. Generate a random base64 key programmatically:
+$key = Crypt::generateKey(); // 'base64:...'
 ```
 
 ## Requirements

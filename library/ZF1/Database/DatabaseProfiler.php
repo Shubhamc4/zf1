@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace ZF1\Database;
 
-use Throwable;
 use Zend_Db_Profiler;
-use Zend_Log;
-use Zend_Log_Writer_Stream;
+use ZF1\Support\Log;
 
 /**
  * High-performance database query profiler & slow query logger.
  */
 final class DatabaseProfiler extends Zend_Db_Profiler
 {
-    protected ?Zend_Log $logger = null;
-
     protected float $totalElapsedTime = 0.0;
 
     protected float $slowThreshold = 2.0;
@@ -36,23 +32,6 @@ final class DatabaseProfiler extends Zend_Db_Profiler
         if (! $this->logAll) {
             $this->setFilterElapsedSecs((int) ceil($this->slowThreshold));
         }
-
-        $this->initializeLogger();
-    }
-
-    /**
-     * Set up log writer targeting storage/logs/db.log.
-     */
-    protected function initializeLogger(): void
-    {
-        try {
-            $logFile = ensure_directory_exists(storage_path('logs/db.log'));
-
-            $this->logger = new Zend_Log;
-            $this->logger->addWriter(new Zend_Log_Writer_Stream($logFile, 'a'));
-        } catch (Throwable) {
-            $this->logger = null;
-        }
     }
 
     /**
@@ -65,7 +44,7 @@ final class DatabaseProfiler extends Zend_Db_Profiler
     {
         $state = parent::queryEnd($queryId);
 
-        if (! $this->getEnabled() || $state === self::IGNORED || $this->logger === null) {
+        if (! $this->getEnabled() || $state === self::IGNORED) {
             return $state;
         }
 
@@ -102,7 +81,7 @@ final class DatabaseProfiler extends Zend_Db_Profiler
             $message .= 'Stack: '.$origin['stack'].PHP_EOL;
         }
 
-        $this->logger->info($message);
+        Log::file(storage_path('logs/db.log'))->info($message);
 
         return $state;
     }

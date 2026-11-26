@@ -16,8 +16,8 @@ use Throwable;
 use TypeError;
 use UnexpectedValueException;
 use Zend_Log;
-use Zend_Log_Writer_Stream;
 use ZF1\Queue\Contracts\JobInterface;
+use ZF1\Support\Log;
 
 abstract class Job implements JobInterface
 {
@@ -492,11 +492,7 @@ abstract class Job implements JobInterface
         }
 
         try {
-            $logFile = ensure_directory_exists(storage_path('logs/jobs.log'));
-
-            $logger = new Zend_Log;
-            $logger->addWriter(new Zend_Log_Writer_Stream($logFile, 'a'));
-            $logger->log("[{$className}] [{$level}] {$messageString}", $zendLogLevel);
+            Log::file(storage_path('logs/jobs.log'))->log($zendLogLevel, "[{$className}] [{$level}] {$messageString}");
         } catch (Throwable) {
             // Silently fallback if jobs.log cannot be written
         }

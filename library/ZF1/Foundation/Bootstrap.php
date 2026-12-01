@@ -516,14 +516,6 @@ abstract class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
     }
 
     /**
-     * Log message into main log (and Discord).
-     */
-    public static function log(string|array $message, int $type): void
-    {
-        Log::log($type, $message);
-    }
-
-    /**
      * Log message into debug file.
      */
     public static function debug(string|array $message): void

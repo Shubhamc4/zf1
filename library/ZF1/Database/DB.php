@@ -145,19 +145,7 @@ final class DB
             $select->columns($columns);
         }
 
-        if ($where !== null) {
-            if (is_array($where)) {
-                foreach ($where as $cond => $val) {
-                    if (is_int($cond)) {
-                        $select->where($val);
-                    } else {
-                        $select->where($cond, $val);
-                    }
-                }
-            } else {
-                $select->where($where);
-            }
-        }
+        self::applyWhere($select, $where);
 
         if ($order !== null) {
             $select->order($order);
@@ -168,6 +156,28 @@ final class DB
         }
 
         return (array) self::connection($connection)->fetchAll($select);
+    }
+
+    /**
+     * Retrieve a single column's value from the first matching row of a table.
+     *
+     * @param  string|array<int|string, mixed>|null  $where
+     */
+    public static function value(
+        string $table,
+        string $column,
+        string|array|null $where = null,
+        ?string $order = null,
+        ?string $connection = null
+    ): mixed {
+        $select = self::table($table, $connection);
+        self::applyWhere($select, $where);
+
+        if ($order !== null) {
+            $select->order($order);
+        }
+
+        return $select->value($column);
     }
 
     /**
@@ -187,26 +197,39 @@ final class DB
         ?string $connection = null
     ): Paginator {
         $select = self::table($table, $connection);
-
-        if ($where !== null) {
-            if (is_array($where)) {
-                foreach ($where as $cond => $val) {
-                    if (is_int($cond)) {
-                        $select->where($val);
-                    } else {
-                        $select->where($cond, $val);
-                    }
-                }
-            } else {
-                $select->where($where);
-            }
-        }
+        self::applyWhere($select, $where);
 
         if ($order !== null) {
             $select->order($order);
         }
 
         return $select->paginate($perPage, $columns, $pageName, $page);
+    }
+
+    /**
+     * Apply string or array WHERE conditions to a Zend_Db_Select instance.
+     *
+     * @param  string|array<int|string, mixed>|null  $where
+     */
+    private static function applyWhere(Zend_Db_Select $select, string|array|null $where): void
+    {
+        if ($where === null) {
+            return;
+        }
+
+        if (is_array($where)) {
+            foreach ($where as $cond => $val) {
+                if (is_int($cond)) {
+                    $select->where($val);
+                } else {
+                    $select->where($cond, $val);
+                }
+            }
+
+            return;
+        }
+
+        $select->where($where);
     }
 
     /**
@@ -278,12 +301,16 @@ final class DB
     }
 
     /**
-     * Run a raw SQL query and return a single scalar value (e.g. COUNT).
+     * Run a raw SQL query or select builder and return a single scalar value (e.g. COUNT).
      *
      * @param  array<int|string, mixed>  $bind
      */
-    public static function scalar(string $sql, array $bind = [], ?string $connection = null): mixed
+    public static function scalar(Zend_Db_Select|string $sql, array $bind = [], ?string $connection = null): mixed
     {
+        if ($sql instanceof Zend_Db_Select && $bind === []) {
+            $bind = $sql->getBind();
+        }
+
         $val = self::connection($connection)->fetchOne($sql, $bind);
 
         return $val !== false ? $val : null;
@@ -321,10 +348,8 @@ final class DB
             if ($adapter === null) {
                 $adapter = $query->getAdapter();
             }
-        } elseif (is_string($query)) {
+        } else {
             $sql = $query;
-        } elseif (is_object($query) && method_exists($query, '__toString')) {
-            $sql = (string) $query;
         }
 
         if (empty($bind)) {

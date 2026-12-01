@@ -9,8 +9,8 @@ use Zend_Controller_Action;
 use Zend_Controller_Front;
 use Zend_Controller_Plugin_ErrorHandler;
 use Zend_Layout;
-use Zend_Log;
 use Zend_View;
+use ZF1\Logging\Log;
 
 /**
  * Modern Centralized Error and Exception Renderer for ZF1 Applications.
@@ -331,7 +331,7 @@ final class ErrorRenderer
                     'Stack' => '',
                     'Params' => $params,
                 ];
-                \ZF1\Logging\UnifiedErrorHandler::writeLog($data, Zend_Log::CRIT);
+                Log::critical($data);
             }
         }
 
@@ -487,20 +487,30 @@ final class ErrorRenderer
                 };
             }
 
-            $scope = (function () use ($customView, $code, $title, $message, $appName, $homeUrl, $isDebug, $theme, $data, $errorMessage, $retryAfter, $secret, $hasSecret) {
-                $this->code = $code;
-                $this->title = $title;
-                $this->message = $message;
-                $this->appName = $appName;
-                $this->homeUrl = $homeUrl;
-                $this->isDebug = $isDebug;
-                $this->theme = $theme;
-                $this->data = $data;
-                $this->errorMessage = $errorMessage;
-                $this->retryAfter = $retryAfter;
-                $this->secret = $secret;
-                $this->hasSecret = $hasSecret;
+            $viewVars = [
+                'code' => $code,
+                'title' => $title,
+                'message' => $message,
+                'appName' => $appName,
+                'homeUrl' => $homeUrl,
+                'isDebug' => $isDebug,
+                'theme' => $theme,
+                'data' => $data,
+                'errorMessage' => $errorMessage,
+                'retryAfter' => $retryAfter,
+                'secret' => $secret,
+                'hasSecret' => $hasSecret,
+            ];
 
+            if (method_exists($view, 'assign')) {
+                $view->assign($viewVars);
+            } else {
+                foreach ($viewVars as $k => $v) {
+                    $view->{$k} = $v;
+                }
+            }
+
+            $scope = (function () use ($customView): void {
                 require $customView;
             })->bindTo($view, $view);
 

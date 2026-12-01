@@ -1,0 +1,12 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion: 80300
+    paths:
+        - library/ZF1
+    excludePaths:
+        - library/Zend
+    treatPhpDocTypesAsCertain: false
+    tmpDir: .phpstan.cache

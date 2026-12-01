@@ -1,0 +1,313 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: library/ZF1/Console/Commands/Schedule/RunCommand.php
+
+		-
+			message: '#^Method ZF1\\Console\\Commands\\System\\RouteListCommand\:\:resolveRouter\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: library/ZF1/Console/Commands/System/RouteListCommand.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: library/ZF1/Console/Commands/System/ServeCommand.php
+
+		-
+			message: '#^Method ZF1\\Database\\DB\:\:insert\(\) never returns int so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: library/ZF1/Database/DB.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: library/ZF1/Database/DatabaseProfiler.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 9
+			path: library/ZF1/Database/FluentCollection.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: library/ZF1/Database/Paginator.php
+
+		-
+			message: '#^Variable \$_GET on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: library/ZF1/Database/Paginator.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: library/ZF1/Environment/Env.php
+
+		-
+			message: '#^Call to an undefined method Zend_Controller_Action_Helper_Abstract\:\:setView\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: library/ZF1/Foundation/Bootstrap.php
+
+		-
+			message: '#^Access to an undefined property Zend_Controller_Action_HelperBroker\:\:\$layout\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/Foundation/Controller.php
+
+		-
+			message: '#^Access to an undefined property Zend_Controller_Action_HelperBroker\:\:\$viewRenderer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/Foundation/Controller.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: library/ZF1/Foundation/Controller.php
+
+		-
+			message: '#^Constant APPLICATION_ENV not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: library/ZF1/Foundation/Kernel.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ZF1\\Foundation\\Controller and ''wantsJson'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: library/ZF1/Foundation/RedirectResponse.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: library/ZF1/Logging/DiscordLogWriter.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''CommonFunction'' and ''renderEmailLayout'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: library/ZF1/Mail/Mailer.php
+
+		-
+			message: '#^Method ZF1\\Mail\\Mailer\:\:getSubject\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: library/ZF1/Mail/Mailer.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: library/ZF1/Queue/Job.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: library/ZF1/Queue/Job.php
+
+		-
+			message: '#^Call to function is_object\(\) with object will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: library/ZF1/Queue/Worker.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ZF1\\Queue\\Job and ''tries'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: library/ZF1/Queue/Worker.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: library/ZF1/Queue/Worker.php
+
+		-
+			message: '#^Property ZF1\\Queue\\Job\:\:\$tries \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: library/ZF1/Queue/Worker.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 3
+			path: library/ZF1/Queue/Worker.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between \*NEVER\* and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: library/ZF1/Queue/Worker.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 3
+			path: library/ZF1/Queue/Worker.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: library/ZF1/Schedule/Event.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: library/ZF1/Session/Session.php
+
+		-
+			message: '#^Offset ''domain'' on array\{lifetime\: int\<0, max\>, path\: non\-falsy\-string, domain\: string, secure\: bool, httponly\: bool, samesite\: ''Lax''\|''lax''\|''None''\|''none''\|''Strict''\|''strict''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: library/ZF1/Session/Session.php
+
+		-
+			message: '#^Offset ''httponly'' on array\{lifetime\: int\<0, max\>, path\: non\-falsy\-string, domain\: string, secure\: bool, httponly\: bool, samesite\: ''Lax''\|''lax''\|''None''\|''none''\|''Strict''\|''strict''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: library/ZF1/Session/Session.php
+
+		-
+			message: '#^Offset ''path'' on array\{lifetime\: int\<0, max\>, path\: non\-falsy\-string, domain\: string, secure\: bool, httponly\: bool, samesite\: ''Lax''\|''lax''\|''None''\|''none''\|''Strict''\|''strict''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: library/ZF1/Session/Session.php
+
+		-
+			message: '#^Offset ''samesite'' on array\{lifetime\: int\<0, max\>, path\: non\-falsy\-string, domain\: string, secure\: bool, httponly\: bool, samesite\: ''Lax''\|''lax''\|''None''\|''none''\|''Strict''\|''strict''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: library/ZF1/Session/Session.php
+
+		-
+			message: '#^Offset ''secure'' on array\{lifetime\: int\<0, max\>, path\: non\-falsy\-string, domain\: string, secure\: bool, httponly\: bool, samesite\: ''Lax''\|''lax''\|''None''\|''none''\|''Strict''\|''strict''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: library/ZF1/Session/Session.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''ZF1\\\\Foundation\\\\Bootstrap'' and ''getDefaultLogFile'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: library/ZF1/Support/Log.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 5
+			path: library/ZF1/Support/Log.php
+
+		-
+			message: '#^Function array_group_by\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: library/ZF1/Support/helpers.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: library/ZF1/Support/helpers.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: library/ZF1/Validation/Validator.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$appName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$errorMessage\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$hasSecret\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$homeUrl\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$isDebug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$message\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$retryAfter\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$secret\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$theme\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Access to an undefined property class@anonymous/View/ErrorRenderer\.php\:476\|Zend_View_Interface\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: library/ZF1/View/ErrorRenderer.php

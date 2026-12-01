@@ -22,7 +22,7 @@ abstract class Kernel
     /**
      * Resolve the active application Kernel class (preferring App\Kernel if present).
      *
-     * @return class-string<self>
+     * @return class-string
      */
     public static function resolveKernelClass(): string
     {

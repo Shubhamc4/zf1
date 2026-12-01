@@ -103,7 +103,7 @@ final class CacheClearCommand extends Command
             }
         }
 
-        $formattedBytes = self::formatBytes($bytesFreed);
+        $formattedBytes = formatBytes($bytesFreed);
         $this->info("✔ Application cache cleared successfully ({$filesDeleted} files deleted, {$formattedBytes} freed).");
 
         if ($managerFlushed > 0) {
@@ -111,14 +111,5 @@ final class CacheClearCommand extends Command
         }
 
         return 0;
-    }
-
-    private static function formatBytes(int $bytes): string
-    {
-        $units = ['B', 'KB', 'MB', 'GB'];
-        $power = $bytes > 0 ? floor(log($bytes, 1024)) : 0;
-        $power = min($power, count($units) - 1);
-
-        return round($bytes / pow(1024, $power), 2).' '.$units[$power];
     }
 }

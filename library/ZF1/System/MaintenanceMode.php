@@ -149,7 +149,7 @@ final class MaintenanceMode
      * Generates a unique cycle token for this downtime window so previous
      * bypass cookies cannot leak into new maintenance cycles.
      *
-     * @param  array{message?: string, retry?: int, secret?: string}  $options
+     * @param  array{template?: string, message?: string, retry?: int, secret?: string}  $options
      */
     public static function down(array $options = []): void
     {

@@ -457,7 +457,7 @@ abstract class Job implements JobInterface
         array $context,
         int $zendLogLevel
     ): void {
-        $className = static::getJobShortName();
+        $className = self::getJobShortName();
         $timestamp = (new DateTimeImmutable)->format('Y-m-d H:i:s');
 
         $messageString = is_array($message)
@@ -465,7 +465,7 @@ abstract class Job implements JobInterface
             : $message;
 
         if (! empty($context)) {
-            $contextString = static::formatContext($context);
+            $contextString = self::formatContext($context);
             $messageString .= ' '.$contextString;
         }
 
@@ -492,9 +492,9 @@ abstract class Job implements JobInterface
         }
 
         try {
-            Log::file(storage_path('logs/jobs.log'))->log($zendLogLevel, "[{$className}] [{$level}] {$messageString}");
+            Log::file(storage_path('logs/queue.log'))->log($zendLogLevel, "[{$className}] [{$level}] {$messageString}");
         } catch (Throwable) {
-            // Silently fallback if jobs.log cannot be written
+            // Silently fallback if queue.log cannot be written
         }
     }
 

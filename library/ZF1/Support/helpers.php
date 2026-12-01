@@ -1193,6 +1193,57 @@ if (! function_exists('formatDate')) {
     }
 }
 
+if (! function_exists('displayDate')) {
+    /**
+     * Format a date/time value for UI display using a named preset or custom PHP date() format.
+     *
+     * @param  'date'|'datetime'|'time'|'short'|'long'|'iso'|'ago'|'relative'|string  $format
+     */
+    function displayDate(
+        DateTimeInterface|string|int|null $datetime,
+        string $format = 'date',
+        string $fallback = 'N/A',
+        ?string $timezone = null
+    ): string {
+        if ($datetime === null || $datetime === '' || $datetime === '0000-00-00' || $datetime === '0000-00-00 00:00:00') {
+            return $fallback;
+        }
+
+        try {
+            if ($datetime instanceof DateTimeInterface) {
+                $date = DateTimeImmutable::createFromInterface($datetime);
+            } elseif (is_numeric($datetime)) {
+                $date = (new DateTimeImmutable)->setTimestamp((int) $datetime);
+            } else {
+                $date = new DateTimeImmutable((string) $datetime);
+            }
+
+            if ($timezone !== null && $timezone !== '') {
+                $date = $date->setTimezone(new DateTimeZone($timezone));
+            }
+        } catch (Throwable) {
+            return $fallback;
+        }
+
+        $preset = strtolower(trim($format));
+        if ($preset === 'ago' || $preset === 'relative') {
+            return formatTimeAgo($date);
+        }
+
+        $resolvedFormat = match ($preset) {
+            'date' => 'j M, Y',
+            'datetime' => 'j M, Y \a\t h:i A',
+            'time' => 'h:i A',
+            'short' => 'M j, Y',
+            'long' => 'l, j F Y \a\t h:i A',
+            'iso' => 'c',
+            default => $format,
+        };
+
+        return $date->format($resolvedFormat);
+    }
+}
+
 if (! function_exists('formatTimeAgo')) {
     function formatTimeAgo(DateTimeInterface|string|int|null $datetime): string
     {
@@ -1405,11 +1456,17 @@ if (! function_exists('formatBytes')) {
             return '0 B';
         }
 
-        $units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
-        $pow = min((int) floor(log($bytes, 1024)), count($units) - 1);
-        $bytes /= (1024 ** $pow);
+        $sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+        $maxIndex = count($sizes) - 1;
+        $value = (float) $bytes;
+        $i = 0;
 
-        return round($bytes, $precision).' '.$units[$pow];
+        while ($value >= 1024 && $i < $maxIndex) {
+            $value /= 1024;
+            $i++;
+        }
+
+        return round($value, max(0, $precision)).' '.$sizes[$i];
     }
 }
 

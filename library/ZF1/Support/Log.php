@@ -128,7 +128,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function emergency(mixed $message, array $context = []): void
+    protected function emergency(mixed $message, array $context = []): void
     {
         $this->writeInstance(self::EMERGENCY, $message, $context);
     }
@@ -138,7 +138,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function alert(mixed $message, array $context = []): void
+    protected function alert(mixed $message, array $context = []): void
     {
         $this->writeInstance(self::ALERT, $message, $context);
     }
@@ -148,7 +148,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function critical(mixed $message, array $context = []): void
+    protected function critical(mixed $message, array $context = []): void
     {
         $this->writeInstance(self::CRITICAL, $message, $context);
     }
@@ -158,7 +158,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function error(mixed $message, array $context = []): void
+    protected function error(mixed $message, array $context = []): void
     {
         $this->writeInstance(self::ERROR, $message, $context);
     }
@@ -168,7 +168,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function warning(mixed $message, array $context = []): void
+    protected function warning(mixed $message, array $context = []): void
     {
         $this->writeInstance(self::WARNING, $message, $context);
     }
@@ -178,7 +178,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function notice(mixed $message, array $context = []): void
+    protected function notice(mixed $message, array $context = []): void
     {
         $this->writeInstance(self::NOTICE, $message, $context);
     }
@@ -188,7 +188,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function info(mixed $message, array $context = []): void
+    protected function info(mixed $message, array $context = []): void
     {
         $this->writeInstance(self::INFO, $message, $context);
     }
@@ -198,7 +198,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function debug(mixed $message, array $context = []): void
+    protected function debug(mixed $message, array $context = []): void
     {
         $this->writeInstance(self::DEBUG, $message, $context);
     }
@@ -208,7 +208,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function exception(Throwable $e, mixed $message = null, array $context = [], int $priority = self::ERROR): void
+    protected function exception(Throwable $e, mixed $message = null, array $context = [], int $priority = self::ERROR): void
     {
         $msg = $message !== null ? (string) $message : $e->getMessage();
         $context['exception'] = [
@@ -227,7 +227,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function log(string|int $level, mixed $message, array $context = []): void
+    protected function log(string|int $level, mixed $message, array $context = []): void
     {
         $this->writeInstance($level, $message, $context);
     }
@@ -237,7 +237,7 @@ class Log
      *
      * @param  array<string, mixed>  $context
      */
-    public function write(string|int $level, mixed $message, array $context = []): void
+    protected function write(string|int $level, mixed $message, array $context = []): void
     {
         $this->writeInstance($level, $message, $context);
     }
@@ -580,6 +580,12 @@ class Log
      */
     public function __call(string $method, array $arguments): void
     {
+        if ($method === 'exception') {
+            $this->exception(...$arguments);
+
+            return;
+        }
+
         $message = $arguments[0] ?? '';
         $context = $arguments[1] ?? [];
 

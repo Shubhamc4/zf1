@@ -9,6 +9,4 @@ use ZF1\Support\Log as SupportLog;
 /**
  * Modern Logging Facade for ZF1.
  */
-class Log extends SupportLog
-{
-}
+class Log extends SupportLog {}

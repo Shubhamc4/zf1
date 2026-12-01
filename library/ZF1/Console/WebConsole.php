@@ -17,21 +17,6 @@ use ZF1\Foundation\Kernel;
 
 /**
  * Web Terminal & Console Runner for Zend Framework 1.
- *
- * @method $this path(string $path) Set the web console URL path.
- * @method $this enable(bool $enabled = true) Enable or disable the Web Console.
- * @method $this allowDuringMaintenance(bool $allow = true) Configure accessibility during maintenance mode.
- * @method $this allowedIps(array<string>|string $ips) Set or append whitelisted client IP addresses.
- * @method $this onlyProjectCommands(bool $only = true) Filter list to only application-level commands.
- * @method $this hideCommands(array<string> $commands) Hide sensitive commands from execution and listing.
- * @method $this priorityGroups(array<string> $groups) Set priority order of command groups in sidebar.
- * @method $this title(string $title) Set custom web console browser title and header.
- * @method $this homeUrl(string $url) Set header home link target URL.
- * @method $this theme(string $theme) Set default color theme ('dark', 'light', or 'auto').
- * @method $this customCss(string $css) Inject custom CSS styles into the web console view.
- * @method $this auth(callable $gate) Register authorization gate closure.
- * @method $this redirectOnForbidden(string $url) Set redirect URL when access is denied.
- * @method $this view(string $path) Set explicit custom view template path.
  */
 final class WebConsole
 {
@@ -752,9 +737,7 @@ final class WebConsole
         if (class_exists('Zend_View')) {
             try {
                 $view = new Zend_View;
-                foreach ($vars as $k => $v) {
-                    $view->{$k} = $v;
-                }
+                $view->assign($vars);
                 echo $view->render($viewPath);
 
                 return;

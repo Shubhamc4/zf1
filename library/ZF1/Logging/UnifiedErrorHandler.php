@@ -151,7 +151,7 @@ final class UnifiedErrorHandler
                 'Params' => $params,
             ];
 
-            self::writeLog($data, Zend_Log::ERR);
+            Log::error($data);
 
             return false;
         });
@@ -203,7 +203,7 @@ final class UnifiedErrorHandler
                     'Params' => $params,
                 ];
 
-                self::writeLog($data, Zend_Log::EMERG);
+                Log::emergency($data);
 
                 if (PHP_SAPI === 'cli' && defined('STDERR')) {
                     fwrite(STDERR, "\n\033[31m[FATAL] ".$error['message'].' in '.$error['file'].':'.$error['line']."\033[0m\n");
@@ -277,7 +277,7 @@ final class UnifiedErrorHandler
             'Params' => $params,
         ];
 
-        self::writeLog($data, $logPriority);
+        Log::log($logPriority, $data);
     }
 
     /**
@@ -311,15 +311,5 @@ final class UnifiedErrorHandler
             'debug' => Zend_Log::DEBUG,  // 7
             default => Zend_Log::WARN,
         };
-    }
-
-    /**
-     * Write formatted log to zf1.log and dispatch to Discord.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    public static function writeLog(array $data, int $priority = Zend_Log::ERR): void
-    {
-        \ZF1\Foundation\Bootstrap::log($data, $priority);
     }
 }
